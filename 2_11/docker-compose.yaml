@@ -1,0 +1,25 @@
+# Exercise 2.11: development environment for my todo backend (from the DevOps with Kubernetes course).
+# One command starts the backend and its Postgres database: docker compose up --build
+services:
+  todo-backend:
+    build: ./todo-backend
+    ports:
+      - 3000:3000
+    environment:
+      - PORT=3000
+      - MAX_TODO_LENGTH=140
+      - PGHOST=db
+      - PGUSER=postgres
+      - PGPASSWORD=devpassword
+      - PGDATABASE=postgres
+    depends_on:
+      - db
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_PASSWORD=devpassword
+    # Named volume: the dev data survives "docker compose down" (remove with "down -v").
+    volumes:
+      - todo-dev-data:/var/lib/postgresql/data
+volumes:
+  todo-dev-data:

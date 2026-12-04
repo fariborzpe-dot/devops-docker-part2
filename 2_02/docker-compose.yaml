@@ -1,0 +1,9 @@
+# Exercise 2.2: run the same image as a web service reachable from the browser.
+services:
+  simple-web-service:
+    image: devopsdockeruh/simple-web-service
+    # The image's ENTRYPOINT runs the app; "server" makes it start the web server.
+    command: server
+    # Open http://localhost:8080 in the browser
+    ports:
+      - 8080:8080

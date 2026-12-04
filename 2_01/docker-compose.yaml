@@ -1,0 +1,7 @@
+# Exercise 2.1: run simple-web-service with Compose and keep its log on the host.
+services:
+  simple-web-service:
+    image: devopsdockeruh/simple-web-service
+    # Bind mount: the app writes /usr/src/app/text.log, which appears here as ./log.txt
+    volumes:
+      - ./log.txt:/usr/src/app/text.log
