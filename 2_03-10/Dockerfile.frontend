@@ -1,0 +1,22 @@
+# Frontend image for exercises 2.3-2.10 (based on the part 1 solution, exercise 1.14).
+FROM ubuntu:24.04
+
+# Node.js 16 from the official archive (react-scripts 4 does not work with new Node versions).
+ARG NODE_VERSION=16.20.2
+RUN apt-get update && apt-get install -y curl ca-certificates xz-utils \
+    && ARCH=$(dpkg --print-architecture | sed 's/amd64/x64/') \
+    && curl -fsSL https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${ARCH}.tar.xz \
+       | tar -xJ -C /usr/local --strip-components=1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /usr/src/app
+COPY . .
+
+# The browser talks to the backend through Nginx: http://localhost:8000/api
+# (REACT_APP_* values are baked in at build time, so this comes before "npm run build").
+ENV REACT_APP_BACKEND_URL=http://localhost:8000/api
+
+RUN npm install && npm run build && npm install -g serve
+
+EXPOSE 5000
+CMD ["serve", "-s", "-l", "5000", "build"]

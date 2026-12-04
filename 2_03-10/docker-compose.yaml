@@ -1,0 +1,53 @@
+# Exercises 2.3-2.10, final state: frontend + backend + Redis + Postgres behind Nginx.
+# Only Nginx publishes a port (2.10): open http://localhost:8000
+services:
+  frontend:
+    # Built from the example frontend with Dockerfile.frontend (in this folder).
+    image: example-frontend
+    build:
+      context: ../example-app/frontend
+      dockerfile: ../../2_03-10/Dockerfile.frontend
+
+  backend:
+    image: example-backend
+    build:
+      context: ../example-app/backend
+      dockerfile: ../../2_03-10/Dockerfile.backend
+    environment:
+      # CORS: the page is loaded from Nginx at http://localhost:8000
+      - REQUEST_ORIGIN=http://localhost:8000
+      # 2.4: Redis cache (service name "redis" works as the host name)
+      - REDIS_HOST=redis
+      # 2.6: Postgres connection
+      - POSTGRES_HOST=db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DATABASE=postgres
+    # Redis or Postgres may start slower than the backend; restart until they are ready.
+    restart: unless-stopped
+    depends_on:
+      - redis
+      - db
+
+  redis:
+    image: redis
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      - POSTGRES_PASSWORD=postgres
+    # 2.7: bind mount, the data lives in ./database next to this file.
+    # (Postgres 18 keeps its data under /var/lib/postgresql.)
+    volumes:
+      - ./database:/var/lib/postgresql
+
+  nginx:
+    image: nginx
+    ports:
+      - 8000:80
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - backend

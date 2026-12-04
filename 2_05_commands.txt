@@ -1,0 +1,5 @@
+# Exercise 2.5 (answer is written on the course page, not in this repository).
+# In the cloned material-applications/scaling-exercise folder:
+docker compose up -d --scale compute=3
+# Then open http://localhost:3000 and press the test button; it should turn green.
+# If it stays orange, try a higher number, e.g. --scale compute=5.

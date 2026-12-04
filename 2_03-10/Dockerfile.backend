@@ -1,0 +1,10 @@
+# Backend image for exercises 2.3-2.10 (based on the part 1 solution, exercise 1.14).
+FROM golang:1.16
+
+WORKDIR /usr/src/app
+COPY . .
+RUN go build
+
+ENV PORT=8080
+EXPOSE 8080
+CMD ["./server"]
