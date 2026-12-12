@@ -1,13 +1,14 @@
-# 2.11 My dev environment (DRAFT, Fariborz: review and rewrite in your own words)
+# 2.11 My dev environment
 
-I use containers for the todo backend that I built in the DevOps with Kubernetes course.
-Before, I needed a local Postgres installation to run it. Now `docker-compose.yaml` in this
-folder starts both the backend and a Postgres database with one command:
+For this exercise, I chose my own project called Study Tracker.
+I have several courses at the same time, and sometimes it is difficult to keep track of all the deadlines and credits.
+The application has a React frontend, a Node.js backend and a MongoDB database.
+I used a Dockerfile with two stages to build the application.
+The first stage builds the frontend, and the second one runs the backend together with the built frontend.
+I also used a docker-compose.yml file to run the application and the database in separate containers.
+For MongoDB, I used a volume to keep the data even if I remove and recreate the containers.
+This makes it easier for me to run the project without installing MongoDB separately on my computer.
+To start everything, I use the following command from the project folder:
 
     docker compose up --build
-
-- The backend is built from `todo-backend/Dockerfile` and listens on http://localhost:3000/todos.
-- Postgres runs in its own container; the backend reaches it by the service name `db`.
-- The database is kept in a named volume, so my test todos survive `docker compose down`.
-  `docker compose down -v` gives me a clean database.
-- Test: `curl -X POST -d '{"text":"test"}' localhost:3000/todos` and then `curl localhost:3000/todos`.
+    
